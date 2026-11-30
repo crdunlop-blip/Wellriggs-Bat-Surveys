@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="daylight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Wellriggs Ecology – Bat Surveys</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THREE FIELD DISPLAY THEMES
+       ========================================================================= */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --tap-min: 44px;
+      --transition: 0.15s ease;
+    }
+
+    [data-theme="daylight"] {
+      --bg: #eef2f0;
+      --header-bg: #162920;
+      --header-text: #f8fafc;
+      --header-border: #254032;
+      --surface: #ffffff;
+      --surface-2: #f6f8f7;
+      --surface-3: #e3eae6;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --accent: #1b6b4a;
+      --accent-hover: #145339;
+      --accent-text: #ffffff;
+      --accent-soft: #dcfce7;
+      --accent-soft-text: #14532d;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-border: #dc2626;
+      --danger-text: #991b1b;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #166534;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dusk"] {
+      --bg: #12181c;
+      --header-bg: #0c1114;
+      --header-text: #f1f5f9;
+      --header-border: #25333d;
+      --surface: #1b242a;
+      --surface-2: #151c21;
+      --surface-3: #26333c;
+      --text: #eef2f6;
+      --text-muted: #94a3b8;
+      --border: #2e3d47;
+      --border-strong: #475c6b;
+      --accent: #2ea073;
+      --accent-hover: #25845f;
+      --accent-text: #051b11;
+      --accent-soft: #123326;
+      --accent-soft-text: #86efac;
+      --warn-bg: #422006;
+      --warn-border: #d97706;
+      --warn-text: #fde68a;
+      --danger-bg: #450a0a;
+      --danger-border: #ef4444;
+      --danger-text: #fecaca;
+      --ok-bg: #052e16;
+      --ok-border: #22c55e;
+      --ok-text: #bbf7d0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+    }
+
+    [data-theme="nightred"] {
+      --bg: #050202;
+      --header-bg: #0a0303;
+      --header-text: #e05252;
+      --header-border: #4a1212;
+      --surface: #0e0404;
+      --surface-2: #160606;
+      --surface-3: #260a0a;
+      --text: #c93b3b;
+      --text-muted: #962626;
+      --border: #4a1212;
+      --border-strong: #731d1d;
+      --accent: #a62626;
+      --accent-hover: #bf2c2c;
+      --accent-text: #050202;
+      --accent-soft: #260808;
+      --accent-soft-text: #e05252;
+      --warn-bg: #1f0707;
+      --warn-border: #a62626;
+      --warn-text: #e05252;
+      --danger-bg: #2b0808;
+      --danger-border: #c93b3b;
+      --danger-text: #e05252;
+      --ok-bg: #170505;
+      --ok-border: #731d1d;
+      --ok-text: #c93b3b;
+      --shadow: none;
+    }
+
+    /* =========================================================================
+       2. BASE & LAYOUT
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--header-bg); color: var(--header-text);
+      border-bottom: 1px solid var(--header-border);
+      box-shadow: var(--shadow);
+      padding: 10px 12px 0 12px;
+    }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: var(--header-text);
+    }
+    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: -0.01em; line-height: 1.2; }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .theme-group {
+      display: inline-flex; background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--header-border); border-radius: var(--radius-sm); padding: 2px; gap: 2px;
+    }
+    .theme-btn {
+      border: none; background: transparent; color: var(--header-text); opacity: 0.72;
+      font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 6px;
+      cursor: pointer; min-height: 34px; transition: var(--transition);
+    }
+    .theme-btn.active { background: var(--accent); color: var(--accent-text); opacity: 1; }
+
+    .site-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--header-border);
+    }
+    .site-bar select {
+      flex: 1; min-width: 160px; min-height: 40px;
+      padding: 6px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--header-border); background: rgba(255, 255, 255, 0.1);
+      color: var(--header-text); font-weight: 700; font-size: 14px;
+    }
+    .site-bar select option { background: var(--surface); color: var(--text); }
+    .save-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border);
+      min-height: 30px;
+    }
+
+    .nav-tabs {
+      display: flex; overflow-x: auto; gap: 4px; scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 1 0 auto; min-height: var(--tap-min); padding: 10px 14px;
+      border: none; border-bottom: 3px solid transparent; background: transparent;
+      color: var(--header-text); opacity: 0.75; font-weight: 700; font-size: 14px;
+      cursor: pointer; white-space: nowrap; border-radius: 8px 8px 0 0;
+      transition: var(--transition);
+    }
+    .tab-btn.active {
+      opacity: 1; border-bottom-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .main-wrap { max-width: 980px; margin: 0 auto; padding: 14px 12px 72px 12px; }
+    .section-pane { display: none; }
+    .section-pane.active { display: block; }
+
+    /* =========================================================================
+       3. CARDS, FORMS, BUTTONS, CHIPS & PHOTOS
+       ========================================================================= */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 800; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label {
+      font-size: 11px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+      width: 100%; min-height: var(--tap-min); padding: 10px 12px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--surface-2); color: var(--text);
+      font-family: var(--font-sans); font-size: 15px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .gridref-row {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .gridref-row input {
+      flex: 1; min-width: 165px; font-family: var(--font-mono); font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: var(--tap-min); padding: 9px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+      font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none;
+      transition: var(--transition);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+    .btn-lg { min-height: 52px; padding: 12px 18px; font-size: 15px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; min-height: 38px;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; user-select: none;
+    }
+    .chip.selected { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em;
+      border: 1px solid var(--border); background: var(--surface-3); color: var(--text);
+    }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent-soft-text); border-color: var(--accent); }
+
+    .record-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-md); margin-bottom: 12px; overflow: hidden;
+    }
+    .record-summary {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 12px 14px; background: var(--surface-3); cursor: pointer;
+      min-height: var(--tap-min);
+    }
+    .record-body { padding: 14px; }
+    .prf-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px;
+    }
+    .item-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+
+    /* Per-PRF Photo Strip & Thumbnails */
+    .photo-section {
+      margin-top: 10px; padding: 10px; border-radius: var(--radius-sm);
+      background: var(--surface-2); border: 1px dashed var(--border-strong);
+    }
+    .photo-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px; margin-top: 10px;
+    }
+    .photo-tile {
+      position: relative; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      overflow: hidden; background: var(--surface); cursor: pointer;
+    }
+    .photo-tile img { width: 100%; height: 92px; object-fit: cover; display: block; }
+    .photo-cap {
+      font-size: 11px; font-weight: 600; padding: 4px 6px; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .photo-time {
+      font-size: 10px; padding: 0 6px 4px 6px; color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; text-align: center; }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+
+    /* Toast & Modal / Lightbox */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--text); color: var(--surface); padding: 12px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 14px; z-index: 300; opacity: 0; transition: all 0.25s ease;
+      pointer-events: none; max-width: 92vw; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); max-width: 820px; width: 100%;
+      max-height: 92vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow);
+    }
+    .lightbox-img {
+      width: 100%; max-height: 55vh; object-fit: contain;
+      background: #000; border-radius: var(--radius-sm); display: block; margin-bottom: 12px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .hidden { display: none !important; }
+
+    /* Printable Report Styles */
+    .report-header {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px solid #162920;
+    }
+    .report-logo {
+      width: 42px; height: 42px; border-radius: 8px;
+      background: #162920; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .report-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    .report-table th, .report-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+    .report-table th { background: #f1f5f9; font-weight: 700; }
+    .print-photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0 14px 0; }
+    .print-photo-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; break-inside: avoid; }
+    .print-photo-card img { width: 100%; max-height: 210px; object-fit: contain; background: #f8fafc; display: block; }
+
+    @media print {
+      .app-header, .btn, .no-print, #toast, .main-wrap { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .modal-backdrop { position: static; background: none; display: block !important; padding: 0; }
+      .modal-box { max-height: none; border: none; box-shadow: none; padding: 0; max-width: 100%; background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER (BAT SVG LOGO + TITLE + THEME TOGGLES + SITE SWITCHER + 4 TABS)
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 36" width="26" height="16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 10c-1.5 0-2.6.8-3.3 1.7L27 8l-1.8 4.2C20.5 11.2 14.2 5.8 3 4c3.6 5.2 4.5 11.1 2.2 17.5 4.8-2.4 9.2-2.2 12.6 1.5 2.5-2.6 6.2-2.8 9.2-.3L32 29l5-6.3c3-2.5 6.7-2.3 9.2.3 3.4-3.7 7.8-3.9 12.6-1.5-2.3-6.4-1.4-12.3 2.2-17.5-11.2 1.8-17.5 7.2-22.2 8.2L37 8l-1.7 3.7C34.6 10.8 33.5 10 32 10z"/>
+          </svg>
+        </div>
+        <div class="brand-title">Wellriggs Ecology – Bat Surveys</div>
+      </div>
+
+      <div class="header-controls">
+        <span id="saveStatusPill" class="save-pill">● Saved offline</span>
+        <div class="theme-group" role="group" aria-label="Display Theme">
+          <button type="button" class="theme-btn active" data-theme-set="daylight">Daylight</button>
+          <button type="button" class="theme-btn" data-theme-set="dusk">Dusk</button>
+          <button type="button" class="theme-btn" data-theme-set="nightred">Night Red</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-bar">
+      <select id="siteSelect" aria-label="Select Saved Site"></select>
+      <button type="button" class="btn btn-sm btn-primary" id="btnNewSite">+ New Site</button>
+      <button type="button" class="btn btn-sm btn-danger" id="btnDeleteSite">Delete Site</button>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="sec-site">1. Site &amp; Notes</button>
+      <button type="button" class="tab-btn" data-tab="sec-structures">2. Structures</button>
+      <button type="button" class="tab-btn" data-tab="sec-trees">3. Trees</button>
+      <button type="button" class="tab-btn" data-tab="sec-export">4. Export &amp; Report</button>
+    </nav>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- =======================================================================
+         TAB 1: SITE & NOTES
+         ======================================================================= -->
+    <section id="sec-site" class="section-pane active">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Site &amp; Survey Details</h2></div>
+        <div class="grid-2">
+          <div class="field"><label for="siteName">Site Name</label><input type="text" id="siteName" placeholder="Enter site name"></div>
+          <div class="field"><label for="siteCode">Site Code / Project Ref</label><input type="text" id="siteCode" placeholder="e.g. WE-2026-014"></div>
+          <div class="field"><label for="surveyDate">Survey Date</label><input type="date" id="surveyDate"></div>
+          <div class="field"><label for="county">County / Local Authority</label><input type="text" id="county" placeholder="e.g. South Lanarkshire"></div>
+          <div class="field"><label for="leadSurveyor">Lead Surveyor Name</label><input type="text" id="leadSurveyor" placeholder="Full name"></div>
+          <div class="field"><label for="assistants">Assistant Surveyor(s)</label><input type="text" id="assistants" placeholder="Optional"></div>
+          <div class="field"><label for="licenceNo">Bat Licence Number (Optional)</label><input type="text" id="licenceNo" placeholder="e.g. NatureScot licence ref"></div>
+          <div class="field">
+            <label for="dominantHabitat">Dominant Habitat Type</label>
+            <select id="dominantHabitat"></select>
+          </div>
+        </div>
+
+        <div class="field mt-2">
+          <label for="siteGridRef">10-Figure Grid Ref (OSGB36)</label>
+          <div class="gridref-row">
+            <input type="text" id="siteGridRef" placeholder="NS 84912 50384">
+            <button type="button" class="btn btn-primary" onclick="captureGridRef('site')">📍 Get 10-Fig Grid Ref</button>
+          </div>
+        </div>
+
+        <div class="field mt-2">
+          <label for="habitatConnectivity">Landscape Connectivity &amp; Surrounding Habitat</label>
+          <textarea id="habitatConnectivity" placeholder="Woodland, hedgerows, watercourses, lighting, surrounding land use..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Notes</h2></div>
+        <div class="grid-3">
+          <div class="field"><label for="startTemp">Start Temp (°C)</label><input type="number" step="0.1" id="startTemp" placeholder="e.g. 12.5"></div>
+          <div class="field"><label for="endTemp">End Temp (°C)</label><input type="number" step="0.1" id="endTemp" placeholder="e.g. 11.0"></div>
+          <div class="field">
+            <label for="windBeaufort">Wind (Beaufort 0–6)</label>
+            <select id="windBeaufort">
+              <option value="0 — Calm">0 — Calm</option>
+              <option value="1 — Light air">1 — Light air</option>
+              <option value="2 — Light breeze">2 — Light breeze</option>
+              <option value="3 — Gentle breeze">3 — Gentle breeze</option>
+              <option value="4 — Moderate breeze">4 — Moderate breeze</option>
+              <option value="5 — Fresh breeze">5 — Fresh breeze</option>
+              <option value="6 — Strong breeze">6 — Strong breeze</option>
+            </select>
+          </div>
+          <div class="field"><label for="cloudCover">Cloud Cover (/8)</label><input type="number" min="0" max="8" id="cloudCover" placeholder="0–8"></div>
+          <div class="field">
+            <label for="precipitation">Precipitation</label>
+            <select id="precipitation">
+              <option value="Dry">Dry</option>
+              <option value="Light Drizzle">Light Drizzle</option>
+              <option value="Rain">Rain</option>
+              <option value="Heavy Rain">Heavy Rain</option>
+              <option value="Mist / Fog">Mist / Fog</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="visibility">Visibility / Light Conditions</label>
+            <input type="text" id="visibility" placeholder="e.g. Clear, bright overcast">
+          </div>
+        </div>
+        <div class="field mt-2">
+          <label for="generalNotes">General Survey Notes</label>
+          <textarea id="generalNotes" style="min-height:110px;" placeholder="Enter general survey notes, observations, and site context..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: STRUCTURES
+         ======================================================================= -->
+    <section id="sec-structures" class="section-pane">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Structures</h2>
+          <button type="button" class="btn btn-primary" id="btnAddStructure">+ Add Structure</button>
+        </div>
+        <div id="structuresList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: TREES
+         ======================================================================= -->
+    <section id="sec-trees" class="section-pane">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Trees</h2>
+          <button type="button" class="btn btn-primary" id="btnAddTree">+ Add Tree</button>
+        </div>
+        <div id="treesList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: EXPORT & REPORT
+         ======================================================================= -->
+    <section id="sec-export" class="section-pane">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Export &amp; Report</h2>
+          <span id="storageBadge" class="badge badge-accent">0.00 MB stored offline</span>
+        </div>
+        <div class="stat-grid" id="dashboardStats"></div>
+
+        <div class="field">
+          <label>Primary Combined Export</label>
+          <button type="button" class="btn btn-primary btn-lg" style="width:100%;" onclick="exportCombinedCSV()">⬇ Export Combined All-Data CSV</button>
+        </div>
+
+        <div class="field mt-3">
+          <label>Individual Exports, GIS &amp; Report</label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" onclick="exportStructuresCSV()">⬇ Structures CSV</button>
+            <button type="button" class="btn btn-sm" onclick="exportTreesCSV()">⬇ Trees CSV</button>
+            <button type="button" class="btn btn-sm" onclick="exportGeoJSON()">🗺 QGIS GeoJSON</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openPrintReport()">🖨 Printable Field Report</button>
+          </div>
+        </div>
+
+        <div class="field mt-3">
+          <label>Offline Backup &amp; Restore</label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" onclick="exportJSONBackup()">💾 Full JSON Backup</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              📂 Import JSON Backup
+              <input type="file" id="importJsonInput" accept=".json" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Site Photo Gallery</h2>
+          <span id="galleryCountBadge" class="badge">0 photos</span>
+        </div>
+        <div id="galleryOverview"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal / Lightbox -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS & DROPDOWN LISTS
+       ========================================================================= */
+    const DB_NAME = 'WellriggsBatDB';
+    const DB_VERSION = 1;
+    const DB_STORE = 'sites';
+    const THEME_KEY = 'wellriggs_bat_theme_v1';
+
+    const HABITAT_TYPES = [
+      'Woodland - Broadleaved', 'Woodland - Coniferous', 'Woodland - Mixed',
+      'Hedgerow / Treeline', 'Pasture / Grassland', 'Arable',
+      'Riparian / Watercourse', 'Urban / Suburban', 'Brownfield / Industrial',
+      'Parkland / Scattered Trees', 'Moorland / Heath', 'Coastal', 'Other'
+    ];
+
+    const STRUCTURE_TYPES = [
+      'Operation building', 'Scour tunnel', 'Hotel', 'Garage', 'Pump house',
+      'Wall', 'Byre', 'Steading', 'Ruin', 'Residential house',
+      'Barn / Agricultural building', 'Outbuilding / Shed', 'Church', 'Bridge',
+      'Commercial / Industrial', 'Underground / Cellar / Tunnel', 'Other'
+    ];
+
+    const ACCESS_STATUSES = [
+      'Full External & Internal', 'External Only', 'Partial Internal', 'Restricted / Unsafe'
+    ];
+
+    const SUITABILITY_LEVELS = [
+      'None', 'Negligible', 'Low', 'Moderate', 'High', 'Confirmed Roost'
+    ];
+
+    const ROOST_TYPES = [
+      '', 'Day', 'Night', 'Feeding', 'Transitional', 'Maternity', 'Hibernation', 'Satellite', 'Unknown'
+    ];
+
+    const STRUCTURE_EVIDENCE = [
+      'Live Bat(s)', 'Dead Bat', 'Droppings', 'Urine Stains',
+      'Fur-Oil Staining', 'Feeding Remains', 'Audible Squeaking', 'Odour', 'None Observed'
+    ];
+
+    const STRUCT_PRF_CHIPS = [
+      'Ridge tiles', 'Broken/lifted tiles/slates', 'Lead flashing',
+      'Bargeboard / soffit / eaves', 'Gable end / mortar gap', 'Cavity / rubble wall',
+      'Timber beam / mortise joint', 'Roof void / loft apex', 'Window sill / lintel / sash',
+      'Weatherboarding / cladding', 'Porch / cellar', 'Expansion joint / bridge crevice', 'Other'
+    ];
+
+    const STRUCT_PRF_ASPECTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'Internal', 'All'];
+    const STRUCT_INSPECT_METHODS = ['Visual ground', 'Ladder / close', 'Endoscope', 'Binoculars', 'Not accessible'];
+
+    const TREE_SPECIES = [
+      'Oak', 'Ash', 'Beech', 'Sycamore', 'Birch', 'Scots Pine', 'Sitka Spruce',
+      'Alder', 'Willow', 'Hawthorn', 'Elm', 'Lime', 'Horse Chestnut', 'Larch',
+      'Rowan', 'Yew', 'Dead Standing', 'Other'
+    ];
+
+    const TREE_STATUSES = ['Alive', 'Dead', 'Dying / Veteran'];
+    const TREE_CATEGORIES = ['NONE', 'FAR', 'PRF', 'Confirmed Roost'];
+    const TREE_PRF_SUITABILITIES = ['PRF-I', 'PRF-M', 'FAR', 'None', 'Confirmed Roost'];
+    const TREE_PRF_LOCATIONS = ['Stem', 'Limb', 'Crown', 'Root buttress'];
+    const TREE_PRF_TYPES = [
+      'Woodpecker hole', 'Rot hole / Knot hole', 'Hazard beam', 'Tear-out',
+      'Pruning cut', 'Wound / Canker', 'Compression fork', 'Butt rot',
+      'Lightning strike', 'Subsidence / Shearing crack', 'Transverse snap', 'Weld',
+      'Lifting / flaking bark', 'Desiccation fissure', 'Frost crack', 'Fluting',
+      'Dense ivy', 'Other'
+    ];
+    const TREE_PRF_ASPECTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'Upward', 'Downward'];
+    const TREE_SURVEY_LEVELS = ['Ground Level', 'Aerial / Climbed', 'Ladder', 'MEWP'];
+    const APEX_SHAPES = ['', 'Tapered', 'Domed', 'Flat', 'Irregular'];
+    const COMPETITORS = ['None', 'Birds', 'Squirrels', 'Wasps/Bees/Hornets', 'Invertebrates', 'Other'];
+
+    const CAPTION_CHIPS = [
+      'Entrance', 'Interior / Endoscope', 'Droppings', 'Bark / Crevice', 'Context', 'Overview'
+    ];
+
+    const BAT_SVG = `<svg viewBox="0 0 64 36" width="26" height="16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M32 10c-1.5 0-2.6.8-3.3 1.7L27 8l-1.8 4.2C20.5 11.2 14.2 5.8 3 4c3.6 5.2 4.5 11.1 2.2 17.5 4.8-2.4 9.2-2.2 12.6 1.5 2.5-2.6 6.2-2.8 9.2-.3L32 29l5-6.3c3-2.5 6.7-2.3 9.2.3 3.4-3.7 7.8-3.9 12.6-1.5-2.3-6.4-1.4-12.3 2.2-17.5-11.2 1.8-17.5 7.2-22.2 8.2L37 8l-1.7 3.7C34.6 10.8 33.5 10 32 10z"/></svg>`;
+
+    /* =========================================================================
+       2. INDEXEDDB STORAGE ENGINE (WellriggsBatDB) + LEGACY MIGRATION
+       ========================================================================= */
+    let db = null;
+    let sites = [];
+    let activeSiteId = null;
+
+    function uid() { return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function cleanSlug(str) { return String(str || 'Site').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'Site'; }
+
+    function createBlankSite(name = 'New Survey Site') {
+      return {
+        id: uid(),
+        updatedAt: new Date().toISOString(),
+        site: {
+          name, siteCode: '', date: todayISO(), county: '',
+          leadSurveyor: '', assistants: '', licenceNo: '', gridRef: '',
+          dominantHabitat: 'Woodland - Broadleaved', habitatConnectivity: '',
+          startTemp: '', endTemp: '', windBeaufort: '2 — Light breeze',
+          cloudCover: '', precipitation: 'Dry', visibility: '', generalNotes: ''
+        },
+        structures: [],
+        trees: []
+      };
+    }
+
+    function normalizeSite(raw) {
+      const base = createBlankSite(raw?.site?.name || 'Survey Site');
+      const s = raw?.site || {};
+      const legacyGrid = s.gridRef || (s.gps && s.gps.grid) || '';
+      base.id = raw.id || uid();
+      base.updatedAt = raw.updatedAt || new Date().toISOString();
+      base.site = {
+        name: s.name || 'Survey Site',
+        siteCode: s.siteCode || s.jobRef || s.clientRef || '',
+        date: s.date || todayISO(),
+        county: s.county || s.localAuth || '',
+        leadSurveyor: s.leadSurveyor || s.surveyors || '',
+        assistants: s.assistants || '',
+        licenceNo: s.licenceNo || '',
+        gridRef: legacyGrid,
+        dominantHabitat: HABITAT_TYPES.includes(s.dominantHabitat) ? s.dominantHabitat : 'Woodland - Broadleaved',
+        habitatConnectivity: s.habitatConnectivity || s.habitatNotes || '',
+        startTemp: s.startTemp ?? s.wStartTemp ?? '',
+        endTemp: s.endTemp ?? s.wEndTemp ?? '',
+        windBeaufort: s.windBeaufort || s.wWind || '2 — Light breeze',
+        cloudCover: s.cloudCover ?? s.wCloud ?? '',
+        precipitation: s.precipitation || s.wPrecip || 'Dry',
+        visibility: s.visibility || '',
+        generalNotes: s.generalNotes || s.wNotes || ''
+      };
+
+      base.structures = (raw.structures || []).map((st, idx) => ({
+        id: st.id || uid(),
+        ref: st.ref || `B${idx + 1}`,
+        name: st.name || st.label || '',
+        type: STRUCTURE_TYPES.includes(st.type) ? st.type : 'Steading',
+        gridRef: st.gridRef || (st.gps && st.gps.grid) || '',
+        accessStatus: ACCESS_STATUSES.includes(st.accessStatus) ? st.accessStatus : 'Full External & Internal',
+        wallConst: st.wallConst || st.walls || '',
+        roofConst: st.roofConst || st.roof || '',
+        activeSuit: SUITABILITY_LEVELS.includes(st.activeSuit) ? st.activeSuit : (st.confirmedRoost ? 'Confirmed Roost' : 'Low'),
+        hibSuit: SUITABILITY_LEVELS.includes(st.hibSuit) ? st.hibSuit : 'None',
+        roostType: st.roostType || '',
+        evidence: Array.isArray(st.evidence) ? st.evidence : [],
+        dnaRef: st.dnaRef || st.dnaId || '',
+        notes: st.notes || st.desc || st.rationale || '',
+        open: st.open !== undefined ? st.open : false,
+        photos: Array.isArray(st.photos) ? st.photos : [],
+        prfs: (st.prfs || []).map((pr, pIdx) => ({
+          id: pr.id || uid(),
+          ref: pr.ref || `${st.ref || 'B' + (idx + 1)}-PRF${pIdx + 1}`,
+          featureType: pr.featureType || pr.desc || pr.location || '',
+          aspect: STRUCT_PRF_ASPECTS.includes(pr.aspect) ? pr.aspect : 'S',
+          height: pr.height ?? '',
+          dims: pr.dims || '',
+          method: STRUCT_INSPECT_METHODS.includes(pr.method) ? pr.method : 'Visual ground',
+          suit: SUITABILITY_LEVELS.includes(pr.suit) ? pr.suit : 'Low',
+          evidence: pr.evidence || '',
+          notes: pr.notes || '',
+          photos: Array.isArray(pr.photos) ? pr.photos : []
+        }))
+      }));
+
+      base.trees = (raw.trees || []).map((tr, idx) => ({
+        id: tr.id || uid(),
+        ref: tr.ref || `T${idx + 1}`,
+        tagNo: tr.tagNo || '',
+        species: tr.species || 'Oak',
+        gridRef: tr.gridRef || (tr.gps && tr.gps.grid) || '',
+        status: TREE_STATUSES.includes(tr.status) ? tr.status : 'Alive',
+        height: tr.height ?? '',
+        dbh: tr.dbh ?? '',
+        stems: tr.stems ?? 1,
+        habitat: tr.habitat || '',
+        category: TREE_CATEGORIES.includes(tr.category) ? tr.category : (tr.confirmedRoost ? 'Confirmed Roost' : 'PRF'),
+        visibilityNotes: tr.visibilityNotes || '',
+        notes: tr.notes || '',
+        open: tr.open !== undefined ? tr.open : false,
+        photos: Array.isArray(tr.photos) ? tr.photos : [],
+        prfs: (tr.prfs || []).map((pr, pIdx) => ({
+          id: pr.id || uid(),
+          ref: pr.ref || `${tr.ref || 'T' + (idx + 1)}-PRF${pIdx + 1}`,
+          suit: TREE_PRF_SUITABILITIES.includes(pr.suit) ? pr.suit : 'PRF-I',
+          location: TREE_PRF_LOCATIONS.includes(pr.location) ? pr.location : 'Stem',
+          type: TREE_PRF_TYPES.includes(pr.type) ? pr.type : 'Woodpecker hole',
+          height: pr.height ?? '',
+          aspect: TREE_PRF_ASPECTS.includes(pr.aspect) ? pr.aspect : 'S',
+          surveyLevel: TREE_SURVEY_LEVELS.includes(pr.surveyLevel) ? pr.surveyLevel : 'Ground Level',
+          detailsOpen: !!pr.detailsOpen,
+          diam: pr.diam ?? '',
+          multiEnt: pr.multiEnt === 'Yes' ? 'Yes' : 'No',
+          entWidth: pr.entWidth ?? '',
+          intH: pr.intH ?? '',
+          intW: pr.intW ?? '',
+          intD: pr.intD ?? '',
+          substrate: pr.substrate || '',
+          apex: pr.apex || '',
+          moisture: ['Dry', 'Damp', 'Wet'].includes(pr.moisture) ? pr.moisture : 'Dry',
+          competitors: COMPETITORS.includes(pr.competitors) ? pr.competitors : 'None',
+          batsPresent: pr.batsPresent === 'Present' ? 'Present' : 'Absent',
+          batSpecies: pr.batSpecies || '',
+          batCount: pr.batCount ?? '',
+          batState: pr.batState === 'Torpid' ? 'Torpid' : 'Awake',
+          batDist: pr.batDist ?? '',
+          droppings: pr.droppings === 'Present' ? 'Present' : 'Absent',
+          dnaRef: pr.dnaRef || '',
+          odour: pr.odour || '',
+          notes: pr.notes || pr.inspNotes || '',
+          photos: Array.isArray(pr.photos) ? pr.photos : []
+        }))
+      }));
+      return base;
+    }
+
+    function openDB(name = DB_NAME, version = DB_VERSION) {
+      return new Promise(resolve => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(name, version);
+          req.onupgradeneeded = e => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains(DB_STORE)) d.createObjectStore(DB_STORE, { keyPath: 'id' });
+          };
+          req.onsuccess = e => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function idbGetAll(database, storeName) {
+      return new Promise(resolve => {
+        if (!database) { resolve([]); return; }
+        try {
+          const tx = database.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (e) { resolve([]); }
+      });
+    }
+
+    function idbPutSite(siteObj) {
+      return new Promise(resolve => {
+        if (!db) { resolve(false); return; }
+        try {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(siteObj);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    function idbDeleteSite(id) {
+      return new Promise(resolve => {
+        if (!db) { resolve(false); return; }
+        try {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    async function migrateLegacyData() {
+      const found = [];
+      // 1. Check previous BatFieldDB IndexedDB
+      try {
+        const legacyDb = await new Promise(res => {
+          const req = indexedDB.open('BatFieldDB');
+          req.onsuccess = e => res(e.target.result);
+          req.onerror = () => res(null);
+        });
+        if (legacyDb) {
+          if (legacyDb.objectStoreNames.contains('sites')) {
+            const rows = await idbGetAll(legacyDb, 'sites');
+            rows.forEach(r => found.push(normalizeSite(r)));
+          } else if (legacyDb.objectStoreNames.contains('state')) {
+            const tx = legacyDb.transaction('state', 'readonly');
+            const arr = await new Promise(res => {
+              const r = tx.objectStore('state').get('projects');
+              r.onsuccess = () => res(r.result || []);
+              r.onerror = () => res([]);
+            });
+            if (Array.isArray(arr)) arr.forEach(r => found.push(normalizeSite(r)));
+          }
+          legacyDb.close();
+        }
+      } catch (e) {}
+
+      // 2. Check legacy localStorage fallback if still empty
+      if (!found.length) {
+        try {
+          const raw = localStorage.getItem('batfield_bct4_projects_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) parsed.forEach(r => found.push(normalizeSite(r)));
+          }
+        } catch (e) {}
+      }
+      return found;
+    }
+
+    async function loadSites() {
+      db = await openDB(DB_NAME, DB_VERSION);
+      let rows = await idbGetAll(db, DB_STORE);
+      if (!rows.length) {
+        const migrated = await migrateLegacyData();
+        if (migrated.length) {
+          for (const m of migrated) await idbPutSite(m);
+          rows = migrated;
+          showToast(`Migrated ${migrated.length} existing site(s)`);
+        }
+      }
+      if (!rows.length) {
+        const fresh = createBlankSite('Site 1');
+        await idbPutSite(fresh);
+        sites = [fresh];
+      } else {
+        sites = rows.map(normalizeSite);
+      }
+      activeSiteId = sites[0].id;
+    }
+
+    function getActive() { return sites.find(s => s.id === activeSiteId) || sites[0]; }
+
+    async function saveActive() {
+      const s = getActive();
+      if (!s) return;
+      s.updatedAt = new Date().toISOString();
+      await idbPutSite(s);
+      const pill = document.getElementById('saveStatusPill');
+      if (pill) pill.textContent = '● Saved offline';
+      updateStorageBadge();
+    }
+
+    /* =========================================================================
+       3. PURE-JS WGS84 <-> 10-FIGURE OSGB36 CONVERTERS
+          (OSGB36 -> WGS84 used ONLY in background for GeoJSON export)
+       ========================================================================= */
+    function wgs84ToOSGB10(latDeg, lonDeg) {
+      try {
+        const rad = Math.PI / 180, lat = latDeg * rad, lon = lonDeg * rad;
+        const a1 = 6378137.0, b1 = 6356752.3141, e2_1 = 1 - (b1 * b1) / (a1 * a1);
+        const nu1 = a1 / Math.sqrt(1 - e2_1 * Math.sin(lat) ** 2);
+        const x1 = nu1 * Math.cos(lat) * Math.cos(lon);
+        const y1 = nu1 * Math.cos(lat) * Math.sin(lon);
+        const z1 = (1 - e2_1) * nu1 * Math.sin(lat);
+
+        const tx = -446.448, ty = 125.157, tz = -542.060, s = 20.4894e-6;
+        const rx = (-0.1502 / 3600) * rad, ry = (-0.2470 / 3600) * rad, rz = (-0.8421 / 3600) * rad;
+        const x2 = tx + (1 + s) * x1 - rz * y1 + ry * z1;
+        const y2 = ty + rz * x1 + (1 + s) * y1 - rx * z1;
+        const z2 = tz - ry * x1 + rx * y1 + (1 + s) * z1;
+
+        const a = 6377563.396, b = 6356256.909, e2 = 1 - (b * b) / (a * a);
+        const p = Math.sqrt(x2 * x2 + y2 * y2);
+        let phi = Math.atan2(z2, p * (1 - e2));
+        for (let i = 0; i < 6; i++) {
+          phi = Math.atan2(z2 + e2 * (a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2)) * Math.sin(phi), p);
+        }
+        const lam = Math.atan2(y2, x2);
+        const F0 = 0.9996012717, phi0 = 49 * rad, lam0 = -2 * rad, N0 = -100000, E0 = 400000;
+        const n = (a - b) / (a + b), n2 = n * n, n3 = n * n * n;
+        const cP = Math.cos(phi), sP = Math.sin(phi);
+        const nu = a * F0 / Math.sqrt(1 - e2 * sP * sP);
+        const rho = a * F0 * (1 - e2) / Math.pow(1 - e2 * sP * sP, 1.5);
+        const eta2 = nu / rho - 1;
+        const M = b * F0 * (
+          (1 + n + 1.25 * n2 + 1.25 * n3) * (phi - phi0)
+          - (3 * n + 3 * n2 + 2.625 * n3) * Math.sin(phi - phi0) * Math.cos(phi + phi0)
+          + (1.875 * n2 + 1.875 * n3) * Math.sin(2 * (phi - phi0)) * Math.cos(2 * (phi + phi0))
+          - (35 / 24) * n3 * Math.sin(3 * (phi - phi0)) * Math.cos(3 * (phi + phi0))
+        );
+        const dL = lam - lam0, tP2 = Math.tan(phi) ** 2;
+        const N = M + N0 + (nu / 2) * sP * cP * dL ** 2
+          + (nu / 24) * sP * cP ** 3 * (5 - tP2 + 9 * eta2) * dL ** 4
+          + (nu / 720) * sP * cP ** 5 * (61 - 58 * tP2 + tP2 ** 2) * dL ** 6;
+        const E = E0 + nu * cP * dL
+          + (nu / 6) * cP ** 3 * (nu / rho - tP2) * dL ** 3
+          + (nu / 120) * cP ** 5 * (5 - 18 * tP2 + tP2 ** 2 + 14 * eta2 - 58 * tP2 * eta2) * dL ** 5;
+
+        if (E < 0 || E >= 700000 || N < 0 || N >= 1300000) return '';
+        const e100 = Math.floor(E / 100000), n100 = Math.floor(N / 100000);
+        let l1 = (19 - n100) - (19 - n100) % 5 + Math.floor((e100 + 10) / 5);
+        let l2 = (19 - n100) * 5 % 25 + e100 % 5;
+        if (l1 > 7) l1++;
+        if (l2 > 7) l2++;
+        const e5 = Math.floor(E % 100000).toString().padStart(5, '0');
+        const n5 = Math.floor(N % 100000).toString().padStart(5, '0');
+        return `${String.fromCharCode(l1 + 65)}${String.fromCharCode(l2 + 65)} ${e5} ${n5}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function osgbToWGS84(gridRef) {
+      try {
+        const clean = String(gridRef || '').toUpperCase().replace(/\s+/g, '');
+        if (!/^[A-Z]{2}\d{6,10}$/.test(clean) || clean.length % 2 !== 0) return null;
+        let l1 = clean.charCodeAt(0) - 65, l2 = clean.charCodeAt(1) - 65;
+        if (l1 > 7) l1--;
+        if (l2 > 7) l2--;
+        const e100 = ((l1 - 2) % 5) * 5 + (l2 % 5);
+        const n100 = (19 - Math.floor(l1 / 5) * 5) - Math.floor(l2 / 5);
+        if (e100 < 0 || e100 > 6 || n100 < 0 || n100 > 12) return null;
+        const digits = clean.slice(2), half = digits.length / 2;
+        const mult = Math.pow(10, 5 - half);
+        const E = e100 * 100000 + parseInt(digits.slice(0, half), 10) * mult + (mult > 1 ? mult / 2 : 0);
+        const N = n100 * 100000 + parseInt(digits.slice(half), 10) * mult + (mult > 1 ? mult / 2 : 0);
+
+        const rad = Math.PI / 180;
+        const a = 6377563.396, b = 6356256.909, F0 = 0.9996012717;
+        const phi0 = 49 * rad, lam0 = -2 * rad, N0 = -100000, E0 = 400000;
+        const e2 = 1 - (b * b) / (a * a), n = (a - b) / (a + b), n2 = n * n, n3 = n * n * n;
+        let phi = phi0, M = 0;
+        do {
+          phi = (N - N0 - M) / (a * F0) + phi;
+          M = b * F0 * (
+            (1 + n + 1.25 * n2 + 1.25 * n3) * (phi - phi0)
+            - (3 * n + 3 * n2 + 2.625 * n3) * Math.sin(phi - phi0) * Math.cos(phi + phi0)
+            + (1.875 * n2 + 1.875 * n3) * Math.sin(2 * (phi - phi0)) * Math.cos(2 * (phi + phi0))
+            - (35 / 24) * n3 * Math.sin(3 * (phi - phi0)) * Math.cos(3 * (phi + phi0))
+          );
+        } while (Math.abs(N - N0 - M) >= 0.00001);
+
+        const sP = Math.sin(phi), cP = Math.cos(phi), tP = Math.tan(phi), tP2 = tP * tP, tP4 = tP2 * tP2, tP6 = tP4 * tP2;
+        const nu = a * F0 / Math.sqrt(1 - e2 * sP * sP);
+        const rho = a * F0 * (1 - e2) / Math.pow(1 - e2 * sP * sP, 1.5);
+        const eta2 = nu / rho - 1, dE = E - E0, secP = 1 / cP;
+        const VII = tP / (2 * rho * nu);
+        const VIII = tP / (24 * rho * nu ** 3) * (5 + 3 * tP2 + eta2 - 9 * tP2 * eta2);
+        const IX = tP / (720 * rho * nu ** 5) * (61 + 90 * tP2 + 45 * tP4);
+        const X = secP / nu;
+        const XI = secP / (6 * nu ** 3) * (nu / rho + 2 * tP2);
+        const XII = secP / (120 * nu ** 5) * (5 + 28 * tP2 + 24 * tP4);
+        const XIIA = secP / (5040 * nu ** 7) * (61 + 662 * tP2 + 1320 * tP4 + 720 * tP6);
+        const phiOS = phi - VII * dE ** 2 + VIII * dE ** 4 - IX * dE ** 6;
+        const lamOS = lam0 + X * dE - XI * dE ** 3 + XII * dE ** 5 - XIIA * dE ** 7;
+
+        // OSGB36 -> WGS84 Helmert
+        const nuOS = a / Math.sqrt(1 - e2 * Math.sin(phiOS) ** 2);
+        const x1 = nuOS * Math.cos(phiOS) * Math.cos(lamOS);
+        const y1 = nuOS * Math.cos(phiOS) * Math.sin(lamOS);
+        const z1 = (1 - e2) * nuOS * Math.sin(phiOS);
+        const tx = 446.448, ty = -125.157, tz = 542.060, s = -20.4894e-6;
+        const rx = (0.1502 / 3600) * rad, ry = (0.2470 / 3600) * rad, rz = (0.8421 / 3600) * rad;
+        const x2 = tx + (1 + s) * x1 - rz * y1 + ry * z1;
+        const y2 = ty + rz * x1 + (1 + s) * y1 - rx * z1;
+        const z2 = tz - ry * x1 + rx * y1 + (1 + s) * z1;
+
+        const aW = 6378137.0, bW = 6356752.3141, e2W = 1 - (bW * bW) / (aW * aW);
+        const p = Math.sqrt(x2 * x2 + y2 * y2);
+        let phiW = Math.atan2(z2, p * (1 - e2W));
+        for (let i = 0; i < 6; i++) {
+          phiW = Math.atan2(z2 + e2W * (aW / Math.sqrt(1 - e2W * Math.sin(phiW) ** 2)) * Math.sin(phiW), p);
+        }
+        const lamW = Math.atan2(y2, x2);
+        return [+(lamW / rad).toFixed(6), +(phiW / rad).toFixed(6)];
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function captureGridRef(target, id = null) {
+      if (!navigator.geolocation) {
+        showToast('GPS not available — type 10-figure Grid Ref manually', true);
+        return;
+      }
+      showToast('Acquiring 10-figure Grid Ref...');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const gr = wgs84ToOSGB10(pos.coords.latitude, pos.coords.longitude);
+          if (!gr) { showToast('Location is outside OSGB grid', true); return; }
+          const s = getActive();
+          if (target === 'site') { s.site.gridRef = gr; renderSite(); }
+          else if (target === 'structure') {
+            const st = s.structures.find(x => x.id === id);
+            if (st) { st.gridRef = gr; renderStructures(); }
+          } else if (target === 'tree') {
+            const tr = s.trees.find(x => x.id === id);
+            if (tr) { tr.gridRef = gr; renderTrees(); }
+          }
+          saveActive();
+          showToast(`Grid Ref: ${gr}`);
+        },
+        () => showToast('GPS unavailable — type 10-figure Grid Ref manually', true),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    /* =========================================================================
+       4. PHOTO CAPTURE, COMPRESSION (1600px JPEG 0.82) & LIGHTBOX
+       ========================================================================= */
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxEdge = 1600;
+            let w = img.width, h = img.height;
+            if (w > maxEdge || h > maxEdge) {
+              if (w >= h) { h = Math.round(h * maxEdge / w); w = maxEdge; }
+              else { w = Math.round(w * maxEdge / h); h = maxEdge; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function resolvePhotoTarget(scope, id1, id2 = null) {
+      const s = getActive();
+      const prefixBase = cleanSlug(s.site.siteCode || s.site.name);
+      if (scope === 'structure') {
+        const st = s.structures.find(x => x.id === id1);
+        return st ? { arr: st.photos, prefix: `${prefixBase}_${cleanSlug(st.ref)}`, defaultCap: 'Overview', reRender: renderStructures } : null;
+      }
+      if (scope === 'structPrf') {
+        const st = s.structures.find(x => x.id === id1);
+        const prf = st && st.prfs.find(x => x.id === id2);
+        return prf ? { arr: prf.photos, prefix: `${prefixBase}_${cleanSlug(prf.ref)}`, defaultCap: 'Entrance', reRender: renderStructures } : null;
+      }
+      if (scope === 'tree') {
+        const tr = s.trees.find(x => x.id === id1);
+        return tr ? { arr: tr.photos, prefix: `${prefixBase}_${cleanSlug(tr.ref)}`, defaultCap: 'Overview', reRender: renderTrees } : null;
+      }
+      if (scope === 'treePrf') {
+        const tr = s.trees.find(x => x.id === id1);
+        const prf = tr && tr.prfs.find(x => x.id === id2);
+        return prf ? { arr: prf.photos, prefix: `${prefixBase}_${cleanSlug(prf.ref)}`, defaultCap: 'Entrance', reRender: renderTrees } : null;
+      }
+      return null;
+    }
+
+    async function handlePhotoUpload(inputEl, scope, id1, id2 = null) {
+      const files = Array.from(inputEl.files || []);
+      if (!files.length) return;
+      const target = resolvePhotoTarget(scope, id1, id2);
+      if (!target) return;
+      showToast(`Compressing ${files.length} photo(s)...`);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImage(file);
+          const num = String(target.arr.length + 1).padStart(2, '0');
+          target.arr.push({
+            id: uid(),
+            data: dataUrl,
+            caption: target.defaultCap,
+            timestamp: new Date().toISOString(),
+            filename: `${target.prefix}_${num}.jpg`
+          });
+        } catch (e) {
+          showToast('Could not process image', true);
+        }
+      }
+      inputEl.value = '';
+      await saveActive();
+      target.reRender();
+      renderExportTab();
+      showToast(`Added ${files.length} photo(s)`);
+    }
+
+    function renderPhotoStrip(photos, scope, id1, id2 = null, label = 'Photos') {
+      const id2Arg = id2 ? `'${id2}'` : 'null';
+      const count = (photos || []).length;
+      return `
+        <div class="photo-section">
+          <div class="photo-controls">
+            <span class="badge ${count ? 'badge-accent' : ''}">📷 ${count} ${count === 1 ? 'photo' : 'photos'} — ${escapeHtml(label)}</span>
+            <div class="btn-row">
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                📸 Take Photo
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(this,'${scope}','${id1}',${id2Arg})">
+              </label>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                🖼 Gallery
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(this,'${scope}','${id1}',${id2Arg})">
+              </label>
+            </div>
+          </div>
+          ${count ? `
+            <div class="photo-grid">
+              ${photos.map((ph, idx) => `
+                <div class="photo-tile" onclick="openPhotoLightbox('${scope}','${id1}',${id2Arg},${idx})">
+                  <img src="${ph.data}" alt="${escapeHtml(ph.caption)}">
+                  <div class="photo-cap">${escapeHtml(ph.caption || ph.filename)}</div>
+                  <div class="photo-time">${ph.timestamp ? ph.timestamp.slice(11, 16) : ''}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function openPhotoLightbox(scope, id1, id2, idx) {
+      const target = resolvePhotoTarget(scope, id1, id2);
+      if (!target || !target.arr[idx]) return;
+      const ph = target.arr[idx];
+      openModal(`
+        <div class="item-head">
+          <div>
+            <strong>${escapeHtml(ph.filename)}</strong>
+            <div class="muted mono" style="font-size:11px;">${escapeHtml(ph.timestamp || '')}</div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="closeModal()">✕ Close</button>
+        </div>
+        <img src="${ph.data}" class="lightbox-img" alt="${escapeHtml(ph.caption)}">
+        <div class="field">
+          <label>Quick Caption</label>
+          <div class="chip-group">
+            ${CAPTION_CHIPS.map(c => `<button type="button" class="chip ${ph.caption === c ? 'selected' : ''}" onclick="document.getElementById('lbCaptionInput').value='${c}'">${c}</button>`).join('')}
+          </div>
+        </div>
+        <div class="field mt-2">
+          <label for="lbCaptionInput">Caption</label>
+          <input type="text" id="lbCaptionInput" value="${escapeHtml(ph.caption || '')}">
+        </div>
+        <div class="btn-row mt-3" style="justify-content:space-between;">
+          <button type="button" class="btn btn-danger" id="lbDeleteBtn">🗑 Delete Photo</button>
+          <div class="btn-row">
+            <a class="btn" href="${ph.data}" download="${escapeHtml(ph.filename)}">⬇ Download JPG</a>
+            <button type="button" class="btn btn-primary" id="lbSaveBtn">Save Caption</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('lbSaveBtn').onclick = async () => {
+        ph.caption = document.getElementById('lbCaptionInput').value.trim();
+        await saveActive();
+        target.reRender();
+        renderExportTab();
+        closeModal();
+        showToast('Caption saved');
+      };
+      document.getElementById('lbDeleteBtn').onclick = () => {
+        confirmAction(`Delete ${ph.filename}?`, async () => {
+          target.arr.splice(idx, 1);
+          await saveActive();
+          target.reRender();
+          renderExportTab();
+          showToast('Photo deleted');
+        });
+      };
+    }
+
+    function countSitePhotos(s) {
+      let n = 0;
+      (s.structures || []).forEach(st => {
+        n += (st.photos || []).length;
+        (st.prfs || []).forEach(pr => { n += (pr.photos || []).length; });
+      });
+      (s.trees || []).forEach(tr => {
+        n += (tr.photos || []).length;
+        (tr.prfs || []).forEach(pr => { n += (pr.photos || []).length; });
+      });
+      return n;
+    }
+
+    function updateStorageBadge() {
+      const approxBytes = JSON.stringify(sites).length;
+      const mb = (approxBytes / (1024 * 1024)).toFixed(2);
+      const badge = document.getElementById('storageBadge');
+      if (badge) badge.textContent = `${mb} MB stored offline`;
+    }
+
+    /* =========================================================================
+       5. UI HELPERS: TOAST, MODAL, ESCAPE
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg, isWarn = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isWarn ? 'var(--danger-border)' : 'var(--text)';
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    function confirmAction(message, onConfirm) {
+      openModal(`
+        <h3 style="margin-top:0;">Confirm Action</h3>
+        <p>${escapeHtml(message)}</p>
+        <div class="btn-row mt-3" style="justify-content:flex-end;">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-danger" id="modalConfirmBtn">Confirm</button>
+        </div>
+      `);
+      document.getElementById('modalConfirmBtn').onclick = () => { closeModal(); onConfirm(); };
+    }
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =========================================================================
+       6. TAB RENDERERS
+       ========================================================================= */
+    function renderSiteSwitcher() {
+      document.getElementById('siteSelect').innerHTML = sites.map(s =>
+        `<option value="${s.id}" ${s.id === activeSiteId ? 'selected' : ''}>${escapeHtml(s.site.name || 'Untitled Site')}</option>`
+      ).join('');
+    }
+
+    function renderSite() {
+      const st = getActive().site;
+      const map = {
+        siteName: 'name', siteCode: 'siteCode', surveyDate: 'date', county: 'county',
+        leadSurveyor: 'leadSurveyor', assistants: 'assistants', licenceNo: 'licenceNo',
+        siteGridRef: 'gridRef', dominantHabitat: 'dominantHabitat', habitatConnectivity: 'habitatConnectivity',
+        startTemp: 'startTemp', endTemp: 'endTemp', windBeaufort: 'windBeaufort',
+        cloudCover: 'cloudCover', precipitation: 'precipitation', visibility: 'visibility',
+        generalNotes: 'generalNotes'
+      };
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = st[key] ?? '';
+      });
+    }
+
+    // TAB 2: STRUCTURES
+    function renderStructures() {
+      const list = getActive().structures;
+      const el = document.getElementById('structuresList');
+      if (!list.length) { el.innerHTML = '<div class="muted">No structures added yet. Tap "+ Add Structure" to begin.</div>'; return; }
+      el.innerHTML = list.map(s => `
+        <div class="record-card">
+          <div class="record-summary" onclick="toggleStructOpen('${s.id}')">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${escapeHtml(s.ref)}${s.name ? ' — ' + escapeHtml(s.name) : ''}</strong>
+              <span class="badge">${escapeHtml(s.type)}</span>
+              <span class="badge ${s.activeSuit === 'Confirmed Roost' ? 'badge-danger' : (s.activeSuit === 'High' || s.activeSuit === 'Moderate' ? 'badge-warn' : 'badge-accent')}">${escapeHtml(s.activeSuit)}</span>
+              <span class="muted">${s.prfs.length} PRF(s)</span>
+            </div>
+            <div class="btn-row" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-sm" onclick="toggleStructOpen('${s.id}')">${s.open ? 'Collapse ▲' : 'Expand ▼'}</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteStructure('${s.id}')">Delete</button>
+            </div>
+          </div>
+
+          ${s.open ? `
+            <div class="record-body">
+              <div class="grid-3">
+                <div class="field"><label>Structure ID</label><input type="text" value="${escapeHtml(s.ref)}" onchange="updateStruct('${s.id}','ref',this.value)"></div>
+                <div class="field"><label>Structure Name</label><input type="text" value="${escapeHtml(s.name)}" placeholder="e.g. Main Steading" onchange="updateStruct('${s.id}','name',this.value)"></div>
+                <div class="field"><label>Structure Type</label>
+                  <select onchange="updateStruct('${s.id}','type',this.value)">
+                    ${STRUCTURE_TYPES.map(o => `<option ${s.type === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>10-Figure Grid Ref (OSGB36)</label>
+                <div class="gridref-row">
+                  <input type="text" value="${escapeHtml(s.gridRef)}" placeholder="NS 84912 50384" onchange="updateStruct('${s.id}','gridRef',this.value)">
+                  <button type="button" class="btn btn-sm btn-primary" onclick="captureGridRef('structure','${s.id}')">📍 Get 10-Fig Grid Ref</button>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field"><label>External / Internal Access</label>
+                  <select onchange="updateStruct('${s.id}','accessStatus',this.value)">
+                    ${ACCESS_STATUSES.map(o => `<option ${s.accessStatus === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field"><label>Wall Construction</label><input type="text" value="${escapeHtml(s.wallConst)}" placeholder="e.g. Sandstone, lime mortar" onchange="updateStruct('${s.id}','wallConst',this.value)"></div>
+                <div class="field"><label>Roof Construction &amp; Lining</label><input type="text" value="${escapeHtml(s.roofConst)}" placeholder="e.g. Welsh slate, sarking" onchange="updateStruct('${s.id}','roofConst',this.value)"></div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field"><label>Active Roost Suitability</label>
+                  <select onchange="updateStruct('${s.id}','activeSuit',this.value)">
+                    ${SUITABILITY_LEVELS.map(o => `<option ${s.activeSuit === o ? 'selected' : ''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field"><label>Hibernation Suitability</label>
+                  <select onchange="updateStruct('${s.id}','hibSuit',this.value)">
+                    ${SUITABILITY_LEVELS.map(o => `<option ${s.hibSuit === o ? 'selected' : ''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field"><label>Roost Type (if confirmed)</label>
+                  <select onchange="updateStruct('${s.id}','roostType',this.value)">
+                    ${ROOST_TYPES.map(o => `<option value="${o}" ${s.roostType === o ? 'selected' : ''}>${o || '— Select —'}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Evidence of Bats</label>
+                <div class="chip-group">
+                  ${STRUCTURE_EVIDENCE.map(ev => `<button type="button" class="chip ${s.evidence.includes(ev) ? 'selected' : ''}" onclick="toggleStructEvidence('${s.id}','${ev.replace(/'/g, "\\'")}')">${ev}</button>`).join('')}
+                </div>
+              </div>
+
+              <div class="grid-2 mt-2">
+                <div class="field"><label>Dropping DNA Sample Ref</label><input type="text" value="${escapeHtml(s.dnaRef)}" onchange="updateStruct('${s.id}','dnaRef',this.value)"></div>
+                <div class="field"><label>Description &amp; Notes</label><textarea onchange="updateStruct('${s.id}','notes',this.value)">${escapeHtml(s.notes)}</textarea></div>
+              </div>
+
+              ${renderPhotoStrip(s.photos, 'structure', s.id, null, `${s.ref} Overview`)}
+
+              <div class="card-header mt-3">
+                <strong style="font-size:14px;">Structure PRFs (${s.prfs.length})</strong>
+                <button type="button" class="btn btn-sm btn-primary" onclick="addStructPrf('${s.id}')">+ Add Structure PRF</button>
+              </div>
+              ${s.prfs.map(pr => `
+                <div class="prf-card">
+                  <div class="item-head">
+                    <strong>${escapeHtml(pr.ref)}</strong>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="deleteStructPrf('${s.id}','${pr.id}')">✕</button>
+                  </div>
+                  <div class="field">
+                    <label>Quick-Select Feature Location / Type</label>
+                    <div class="chip-group">
+                      ${STRUCT_PRF_CHIPS.map(c => `<button type="button" class="chip ${pr.featureType === c ? 'selected' : ''}" onclick="updateStructPrf('${s.id}','${pr.id}','featureType','${c.replace(/'/g, "\\'")}',true)">${c}</button>`).join('')}
+                    </div>
+                  </div>
+                  <div class="grid-3 mt-2">
+                    <div class="field"><label>PRF ID</label><input type="text" value="${escapeHtml(pr.ref)}" onchange="updateStructPrf('${s.id}','${pr.id}','ref',this.value)"></div>
+                    <div class="field"><label>Feature Location / Type</label><input type="text" value="${escapeHtml(pr.featureType)}" onchange="updateStructPrf('${s.id}','${pr.id}','featureType',this.value)"></div>
+                    <div class="field"><label>Suitability</label>
+                      <select onchange="updateStructPrf('${s.id}','${pr.id}','suit',this.value)">
+                        ${SUITABILITY_LEVELS.map(o => `<option ${pr.suit === o ? 'selected' : ''}>${o}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field"><label>Aspect</label>
+                      <select onchange="updateStructPrf('${s.id}','${pr.id}','aspect',this.value)">
+                        ${STRUCT_PRF_ASPECTS.map(a => `<option ${pr.aspect === a ? 'selected' : ''}>${a}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field"><label>Height (m)</label><input type="number" step="0.5" value="${pr.height}" onchange="updateStructPrf('${s.id}','${pr.id}','height',this.value)"></div>
+                    <div class="field"><label>Inspection Method</label>
+                      <select onchange="updateStructPrf('${s.id}','${pr.id}','method',this.value)">
+                        ${STRUCT_INSPECT_METHODS.map(m => `<option ${pr.method === m ? 'selected' : ''}>${m}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><label>Dimensions / Depth Notes</label><input type="text" value="${escapeHtml(pr.dims)}" placeholder="e.g. 25x15mm gap" onchange="updateStructPrf('${s.id}','${pr.id}','dims',this.value)"></div>
+                    <div class="field"><label>Evidence Found</label><input type="text" value="${escapeHtml(pr.evidence)}" onchange="updateStructPrf('${s.id}','${pr.id}','evidence',this.value)"></div>
+                  </div>
+                  <div class="field"><label>Notes</label><input type="text" value="${escapeHtml(pr.notes)}" onchange="updateStructPrf('${s.id}','${pr.id}','notes',this.value)"></div>
+                  ${renderPhotoStrip(pr.photos, 'structPrf', s.id, pr.id, pr.ref)}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleStructOpen(id) { const s = getActive().structures.find(x => x.id === id); if (s) { s.open = !s.open; renderStructures(); } }
+    function updateStruct(id, k, v) { const s = getActive().structures.find(x => x.id === id); if (s) { s[k] = v; saveActive(); if (['ref','name','type','activeSuit'].includes(k)) renderStructures(); renderExportTab(); } }
+    function toggleStructEvidence(id, item) {
+      const s = getActive().structures.find(x => x.id === id); if (!s) return;
+      const i = s.evidence.indexOf(item); if (i >= 0) s.evidence.splice(i, 1); else s.evidence.push(item);
+      saveActive(); renderStructures();
+    }
+    function deleteStructure(id) {
+      confirmAction('Delete this structure and all its PRFs and photos?', () => {
+        getActive().structures = getActive().structures.filter(x => x.id !== id);
+        saveActive(); renderStructures(); renderExportTab();
+      });
+    }
+    function addStructPrf(sId) {
+      const s = getActive().structures.find(x => x.id === sId); if (!s) return;
+      s.prfs.push({ id: uid(), ref: `${s.ref}-PRF${s.prfs.length + 1}`, featureType: '', aspect: 'S', height: '', dims: '', method: 'Visual ground', suit: 'Low', evidence: '', notes: '', photos: [] });
+      saveActive(); renderStructures(); renderExportTab();
+    }
+    function updateStructPrf(sId, pId, k, v, rerender = false) {
+      const s = getActive().structures.find(x => x.id === sId); const pr = s && s.prfs.find(x => x.id === pId);
+      if (pr) { pr[k] = v; saveActive(); if (rerender) renderStructures(); }
+    }
+    function deleteStructPrf(sId, pId) {
+      confirmAction('Delete this structure PRF and its photos?', () => {
+        const s = getActive().structures.find(x => x.id === sId);
+        if (s) { s.prfs = s.prfs.filter(x => x.id !== pId); saveActive(); renderStructures(); renderExportTab(); }
+      });
+    }
+
+    // TAB 3: TREES
+    function renderTrees() {
+      const list = getActive().trees;
+      const el = document.getElementById('treesList');
+      if (!list.length) { el.innerHTML = '<div class="muted">No trees added yet. Tap "+ Add Tree" to begin.</div>'; return; }
+      el.innerHTML = list.map(t => `
+        <div class="record-card">
+          <div class="record-summary" onclick="toggleTreeOpen('${t.id}')">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${escapeHtml(t.ref)}</strong>
+              <span class="badge">${escapeHtml(t.species)}</span>
+              <span class="badge ${t.category === 'Confirmed Roost' ? 'badge-danger' : 'badge-accent'}">${escapeHtml(t.category)}</span>
+              <span class="muted">${t.prfs.length} PRF(s)</span>
+            </div>
+            <div class="btn-row" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-sm" onclick="toggleTreeOpen('${t.id}')">${t.open ? 'Collapse ▲' : 'Expand ▼'}</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteTree('${t.id}')">Delete</button>
+            </div>
+          </div>
+
+          ${t.open ? `
+            <div class="record-body">
+              <div class="grid-3">
+                <div class="field"><label>Tree ID</label><input type="text" value="${escapeHtml(t.ref)}" onchange="updateTree('${t.id}','ref',this.value)"></div>
+                <div class="field"><label>Tag Number</label><input type="text" value="${escapeHtml(t.tagNo)}" onchange="updateTree('${t.id}','tagNo',this.value)"></div>
+                <div class="field"><label>Tree Species</label>
+                  <input type="text" list="treeSpeciesList" value="${escapeHtml(t.species)}" onchange="updateTree('${t.id}','species',this.value)">
+                </div>
+              </div>
+
+              <div class="field">
+                <label>10-Figure Grid Ref (OSGB36)</label>
+                <div class="gridref-row">
+                  <input type="text" value="${escapeHtml(t.gridRef)}" placeholder="NS 84912 50384" onchange="updateTree('${t.id}','gridRef',this.value)">
+                  <button type="button" class="btn btn-sm btn-primary" onclick="captureGridRef('tree','${t.id}')">📍 Get 10-Fig Grid Ref</button>
+                </div>
+              </div>
+
+              <div class="grid-4">
+                <div class="field"><label>Tree Status</label>
+                  <select onchange="updateTree('${t.id}','status',this.value)">
+                    ${TREE_STATUSES.map(o => `<option ${t.status === o ? 'selected' : ''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field"><label>Tree Height (m)</label><input type="number" step="0.5" value="${t.height}" onchange="updateTree('${t.id}','height',this.value)"></div>
+                <div class="field"><label>DBH (cm)</label><input type="number" value="${t.dbh}" onchange="updateTree('${t.id}','dbh',this.value)"></div>
+                <div class="field"><label>Number of Stems</label><input type="number" min="1" value="${t.stems}" onchange="updateTree('${t.id}','stems',this.value)"></div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field"><label>Tree Category</label>
+                  <select onchange="updateTree('${t.id}','category',this.value)">
+                    ${TREE_CATEGORIES.map(o => `<option ${t.category === o ? 'selected' : ''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field"><label>Habitat Context</label><input type="text" value="${escapeHtml(t.habitat)}" placeholder="e.g. Woodland edge, hedgerow" onchange="updateTree('${t.id}','habitat',this.value)"></div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field"><label>Visibility / Foliage Notes</label><input type="text" value="${escapeHtml(t.visibilityNotes)}" placeholder="e.g. Leaf-off clear / dense ivy" onchange="updateTree('${t.id}','visibilityNotes',this.value)"></div>
+                <div class="field"><label>Notes</label><textarea onchange="updateTree('${t.id}','notes',this.value)">${escapeHtml(t.notes)}</textarea></div>
+              </div>
+
+              ${renderPhotoStrip(t.photos, 'tree', t.id, null, `${t.ref} Overview`)}
+
+              <div class="card-header mt-3">
+                <strong style="font-size:14px;">Tree PRFs (${t.prfs.length})</strong>
+                <button type="button" class="btn btn-sm btn-primary" onclick="addTreePrf('${t.id}')">+ Add Tree PRF</button>
+              </div>
+              ${t.prfs.map(pr => `
+                <div class="prf-card">
+                  <div class="item-head">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <strong>${escapeHtml(pr.ref)}</strong>
+                      <span class="badge ${pr.suit === 'Confirmed Roost' ? 'badge-danger' : 'badge-warn'}">${escapeHtml(pr.suit)}</span>
+                    </div>
+                    <div class="btn-row">
+                      <button type="button" class="btn btn-sm" onclick="toggleTreePrfDetails('${t.id}','${pr.id}')">${pr.detailsOpen ? 'Hide Measurements ▲' : 'Detailed Inspection Measurements ▼'}</button>
+                      <button type="button" class="btn btn-sm btn-danger" onclick="deleteTreePrf('${t.id}','${pr.id}')">✕</button>
+                    </div>
+                  </div>
+
+                  <div class="grid-3">
+                    <div class="field"><label>PRF ID</label><input type="text" value="${escapeHtml(pr.ref)}" onchange="updateTreePrf('${t.id}','${pr.id}','ref',this.value)"></div>
+                    <div class="field"><label>PRF Suitability</label>
+                      <select onchange="updateTreePrf('${t.id}','${pr.id}','suit',this.value)">
+                        ${TREE_PRF_SUITABILITIES.map(o => `<option ${pr.suit === o ? 'selected' : ''}>${o}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field"><label>Location on Tree</label>
+                      <select onchange="updateTreePrf('${t.id}','${pr.id}','location',this.value)">
+                        ${TREE_PRF_LOCATIONS.map(o => `<option ${pr.location === o ? 'selected' : ''}>${o}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field"><label>PRF Type</label>
+                      <select onchange="updateTreePrf('${t.id}','${pr.id}','type',this.value)">
+                        ${TREE_PRF_TYPES.map(o => `<option ${pr.type === o ? 'selected' : ''}>${o}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field"><label>Height (m)</label><input type="number" step="0.5" value="${pr.height}" onchange="updateTreePrf('${t.id}','${pr.id}','height',this.value)"></div>
+                    <div class="field"><label>Aspect</label>
+                      <select onchange="updateTreePrf('${t.id}','${pr.id}','aspect',this.value)">
+                        ${TREE_PRF_ASPECTS.map(a => `<option ${pr.aspect === a ? 'selected' : ''}>${a}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field"><label>Survey Level</label>
+                      <select onchange="updateTreePrf('${t.id}','${pr.id}','surveyLevel',this.value)">
+                        ${TREE_SURVEY_LEVELS.map(o => `<option ${pr.surveyLevel === o ? 'selected' : ''}>${o}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+
+                  ${pr.detailsOpen ? `
+                    <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
+                      <strong style="font-size:13px; color:var(--accent);">Detailed Inspection Measurements</strong>
+                      <div class="grid-3 mt-2">
+                        <div class="field"><label>Stem/Limb Diam. (cm)</label><input type="number" value="${pr.diam}" onchange="updateTreePrf('${t.id}','${pr.id}','diam',this.value)"></div>
+                        <div class="field"><label>Multiple Entrances</label>
+                          <select onchange="updateTreePrf('${t.id}','${pr.id}','multiEnt',this.value)">
+                            ${['No', 'Yes'].map(o => `<option ${pr.multiEnt === o ? 'selected' : ''}>${o}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div class="field"><label>Entrance Width (cm)</label><input type="number" step="0.5" value="${pr.entWidth}" onchange="updateTreePrf('${t.id}','${pr.id}','entWidth',this.value)"></div>
+                        <div class="field"><label>Internal H / W / D (cm)</label>
+                          <div style="display:flex;gap:4px;">
+                            <input type="number" placeholder="H" value="${pr.intH}" onchange="updateTreePrf('${t.id}','${pr.id}','intH',this.value)">
+                            <input type="number" placeholder="W" value="${pr.intW}" onchange="updateTreePrf('${t.id}','${pr.id}','intW',this.value)">
+                            <input type="number" placeholder="D" value="${pr.intD}" onchange="updateTreePrf('${t.id}','${pr.id}','intD',this.value)">
+                          </div>
+                        </div>
+                        <div class="field"><label>Substrate</label><input type="text" value="${escapeHtml(pr.substrate)}" onchange="updateTreePrf('${t.id}','${pr.id}','substrate',this.value)"></div>
+                        <div class="field"><label>Apex Shape</label>
+                          <select onchange="updateTreePrf('${t.id}','${pr.id}','apex',this.value)">
+                            ${APEX_SHAPES.map(o => `<option value="${o}" ${pr.apex === o ? 'selected' : ''}>${o || '— Select —'}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div class="field"><label>Moisture</label>
+                          <select onchange="updateTreePrf('${t.id}','${pr.id}','moisture',this.value)">
+                            ${['Dry', 'Damp', 'Wet'].map(o => `<option ${pr.moisture === o ? 'selected' : ''}>${o}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div class="field"><label>Competitors Present</label>
+                          <select onchange="updateTreePrf('${t.id}','${pr.id}','competitors',this.value)">
+                            ${COMPETITORS.map(o => `<option ${pr.competitors === o ? 'selected' : ''}>${o}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div class="field"><label>Bats Present</label>
+                          <select onchange="updateTreePrf('${t.id}','${pr.id}','batsPresent',this.value)">
+                            ${['Absent', 'Present'].map(o => `<option ${pr.batsPresent === o ? 'selected' : ''}>${o}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div class="field"><label>Droppings</label>
+                          <select onchange="updateTreePrf('${t.id}','${pr.id}','droppings',this.value)">
+                            ${['Absent', 'Present'].map(o => `<option ${pr.droppings === o ? 'selected' : ''}>${o}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div class="field"><label>DNA Sample Ref</label><input type="text" value="${escapeHtml(pr.dnaRef)}" onchange="updateTreePrf('${t.id}','${pr.id}','dnaRef',this.value)"></div>
+                        <div class="field"><label>Odour</label><input type="text" value="${escapeHtml(pr.odour)}" onchange="updateTreePrf('${t.id}','${pr.id}','odour',this.value)"></div>
+                      </div>
+                      ${pr.batsPresent === 'Present' ? `
+                        <div class="grid-4 mt-2">
+                          <div class="field"><label>Bat Species</label><input type="text" value="${escapeHtml(pr.batSpecies)}" onchange="updateTreePrf('${t.id}','${pr.id}','batSpecies',this.value)"></div>
+                          <div class="field"><label>Bat Count</label><input type="number" value="${pr.batCount}" onchange="updateTreePrf('${t.id}','${pr.id}','batCount',this.value)"></div>
+                          <div class="field"><label>Bat State</label>
+                            <select onchange="updateTreePrf('${t.id}','${pr.id}','batState',this.value)">
+                              ${['Awake', 'Torpid'].map(o => `<option ${pr.batState === o ? 'selected' : ''}>${o}</option>`).join('')}
+                            </select>
+                          </div>
+                          <div class="field"><label>Dist. from Entrance (cm)</label><input type="number" value="${pr.batDist}" onchange="updateTreePrf('${t.id}','${pr.id}','batDist',this.value)"></div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+
+                  <div class="field mt-2"><label>PRF Notes</label><input type="text" value="${escapeHtml(pr.notes)}" onchange="updateTreePrf('${t.id}','${pr.id}','notes',this.value)"></div>
+                  ${renderPhotoStrip(pr.photos, 'treePrf', t.id, pr.id, pr.ref)}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleTreeOpen(id) { const t = getActive().trees.find(x => x.id === id); if (t) { t.open = !t.open; renderTrees(); } }
+    function updateTree(id, k, v) { const t = getActive().trees.find(x => x.id === id); if (t) { t[k] = v; saveActive(); if (['ref','species','category'].includes(k)) renderTrees(); renderExportTab(); } }
+    function deleteTree(id) {
+      confirmAction('Delete this tree and all its PRFs and photos?', () => {
+        getActive().trees = getActive().trees.filter(x => x.id !== id);
+        saveActive(); renderTrees(); renderExportTab();
+      });
+    }
+    function addTreePrf(tId) {
+      const t = getActive().trees.find(x => x.id === tId); if (!t) return;
+      t.prfs.push({
+        id: uid(), ref: `${t.ref}-PRF${t.prfs.length + 1}`, suit: 'PRF-I', location: 'Stem',
+        type: 'Woodpecker hole', height: '', aspect: 'S', surveyLevel: 'Ground Level',
+        detailsOpen: false, diam: '', multiEnt: 'No', entWidth: '', intH: '', intW: '', intD: '',
+        substrate: '', apex: '', moisture: 'Dry', competitors: 'None', batsPresent: 'Absent',
+        batSpecies: '', batCount: '', batState: 'Awake', batDist: '', droppings: 'Absent',
+        dnaRef: '', odour: '', notes: '', photos: []
+      });
+      if (t.category === 'NONE') t.category = 'PRF';
+      saveActive(); renderTrees(); renderExportTab();
+    }
+    function updateTreePrf(tId, pId, k, v) {
+      const t = getActive().trees.find(x => x.id === tId); const pr = t && t.prfs.find(x => x.id === pId);
+      if (pr) { pr[k] = v; saveActive(); if (k === 'suit' || k === 'batsPresent') renderTrees(); }
+    }
+    function toggleTreePrfDetails(tId, pId) {
+      const t = getActive().trees.find(x => x.id === tId); const pr = t && t.prfs.find(x => x.id === pId);
+      if (pr) { pr.detailsOpen = !pr.detailsOpen; renderTrees(); }
+    }
+    function deleteTreePrf(tId, pId) {
+      confirmAction('Delete this tree PRF and its photos?', () => {
+        const t = getActive().trees.find(x => x.id === tId);
+        if (t) { t.prfs = t.prfs.filter(x => x.id !== pId); saveActive(); renderTrees(); renderExportTab(); }
+      });
+    }
+
+    // TAB 4: EXPORT & REPORT + GALLERY
+    function renderExportTab() {
+      const s = getActive();
+      const sPrfs = s.structures.reduce((a, x) => a + x.prfs.length, 0);
+      const tPrfs = s.trees.reduce((a, x) => a + x.prfs.length, 0);
+      const totalPhotos = countSitePhotos(s);
+      document.getElementById('dashboardStats').innerHTML = [
+        { num: s.structures.length, lbl: 'Structures' },
+        { num: sPrfs, lbl: 'Structure PRFs' },
+        { num: s.trees.length, lbl: 'Trees' },
+        { num: tPrfs, lbl: 'Tree PRFs' },
+        { num: totalPhotos, lbl: 'Total Photos' }
+      ].map(x => `<div class="stat-box"><div class="stat-num">${x.num}</div><div class="stat-lbl">${x.lbl}</div></div>`).join('');
+
+      document.getElementById('galleryCountBadge').textContent = `${totalPhotos} photo${totalPhotos === 1 ? '' : 's'}`;
+      updateStorageBadge();
+
+      const groups = [];
+      s.structures.forEach(st => {
+        if (st.photos.length) groups.push({ title: `${st.ref} (${st.type}) — Overview`, scope: 'structure', id1: st.id, id2: null, photos: st.photos });
+        st.prfs.forEach(pr => {
+          if (pr.photos.length) groups.push({ title: `${pr.ref} (${st.ref} PRF)`, scope: 'structPrf', id1: st.id, id2: pr.id, photos: pr.photos });
+        });
+      });
+      s.trees.forEach(tr => {
+        if (tr.photos.length) groups.push({ title: `${tr.ref} (${tr.species}) — Overview`, scope: 'tree', id1: tr.id, id2: null, photos: tr.photos });
+        tr.prfs.forEach(pr => {
+          if (pr.photos.length) groups.push({ title: `${pr.ref} (${tr.ref} PRF)`, scope: 'treePrf', id1: tr.id, id2: pr.id, photos: pr.photos });
+        });
+      });
+
+      const gEl = document.getElementById('galleryOverview');
+      if (!groups.length) { gEl.innerHTML = '<div class="muted">No photos captured for this site yet.</div>'; return; }
+      gEl.innerHTML = groups.map(g => {
+        const id2Arg = g.id2 ? `'${g.id2}'` : 'null';
+        return `
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:13px;">${escapeHtml(g.title)} (${g.photos.length})</strong>
+            <div class="photo-grid">
+              ${g.photos.map((ph, idx) => `
+                <div class="photo-tile" onclick="openPhotoLightbox('${g.scope}','${g.id1}',${id2Arg},${idx})">
+                  <img src="${ph.data}" alt="${escapeHtml(ph.caption)}">
+                  <div class="photo-cap">${escapeHtml(ph.caption || ph.filename)}</div>
+                  <div class="photo-time">${escapeHtml(ph.filename)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       7. EXPORTS: COMBINED ALL-DATA CSV, INDIVIDUAL CSVs, GEOJSON, JSON & PRINT
+       ========================================================================= */
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function toCSV(headers, rows) {
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      return [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
+    }
+
+    function exportCombinedCSV() {
+      const s = getActive();
+      const st = s.site;
+      const siteCols = [
+        st.name, st.siteCode, st.date, st.county, st.leadSurveyor, st.assistants,
+        st.licenceNo, st.gridRef, st.dominantHabitat, st.startTemp, st.endTemp,
+        st.windBeaufort, st.cloudCover, st.precipitation, st.visibility, st.generalNotes
+      ];
+      const headers = [
+        'Site_Name', 'Site_Code', 'Survey_Date', 'County', 'Lead_Surveyor', 'Assistants',
+        'Licence_No', 'Site_Grid_Ref', 'Dominant_Habitat', 'Start_Temp_C', 'End_Temp_C',
+        'Wind_Beaufort', 'Cloud_Eighths', 'Precipitation', 'Visibility', 'Survey_Notes',
+        'Record_Type', 'Parent_ID', 'Feature_ID', 'Grid_Ref_10Fig', 'Type_or_Species',
+        'Category_or_Suitability', 'Secondary_Suitability_or_Status', 'Location_or_Access',
+        'Height_m', 'Aspect', 'Dimensions_Details', 'Inspection_Method', 'Evidence_and_Bats',
+        'Dropping_DNA_Ref', 'Photo_Count', 'Photo_Filenames', 'Feature_Notes'
+      ];
+      const rows = [];
+
+      if (!s.structures.length && !s.trees.length) {
+        rows.push([...siteCols, 'Site_Only', '', '', st.gridRef, st.dominantHabitat, '', '', '', '', '', '', '', '', '', 0, '', st.habitatConnectivity]);
+      }
+
+      s.structures.forEach(x => {
+        rows.push([
+          ...siteCols, 'Structure', '', x.ref, x.gridRef, x.type, x.activeSuit,
+          `Hibernation: ${x.hibSuit}${x.roostType ? '; Roost: ' + x.roostType : ''}`,
+          x.accessStatus, '', '', `Walls: ${x.wallConst}; Roof: ${x.roofConst}`, '',
+          x.evidence.join('; '), x.dnaRef, x.photos.length, x.photos.map(p => p.filename).join('; '),
+          `${x.name ? x.name + ' — ' : ''}${x.notes}`
+        ]);
+        x.prfs.forEach(pr => {
+          rows.push([
+            ...siteCols, 'Structure_PRF', x.ref, pr.ref, x.gridRef, pr.featureType, pr.suit,
+            '', pr.featureType, pr.height, pr.aspect, pr.dims, pr.method, pr.evidence,
+            '', pr.photos.length, pr.photos.map(p => p.filename).join('; '), pr.notes
+          ]);
+        });
+      });
+
+      s.trees.forEach(t => {
+        rows.push([
+          ...siteCols, 'Tree', '', t.ref, t.gridRef, t.species, t.category, t.status,
+          t.habitat, t.height, '', `DBH: ${t.dbh}cm; Stems: ${t.stems}${t.tagNo ? '; Tag: ' + t.tagNo : ''}`,
+          '', '', '', t.photos.length, t.photos.map(p => p.filename).join('; '),
+          `${t.visibilityNotes ? 'Visibility: ' + t.visibilityNotes + '; ' : ''}${t.notes}`
+        ]);
+        t.prfs.forEach(pr => {
+          const dims = [
+            pr.diam ? `Diam:${pr.diam}cm` : '',
+            pr.entWidth ? `EntW:${pr.entWidth}cm` : '',
+            (pr.intH || pr.intW || pr.intD) ? `Int:${pr.intH}x${pr.intW}x${pr.intD}cm` : '',
+            pr.apex ? `Apex:${pr.apex}` : '',
+            pr.moisture ? `Moist:${pr.moisture}` : '',
+            pr.substrate ? `Sub:${pr.substrate}` : ''
+          ].filter(Boolean).join('; ');
+          const ev = [
+            `Bats:${pr.batsPresent}${pr.batsPresent === 'Present' ? ` (${pr.batSpecies} x${pr.batCount}, ${pr.batState}, ${pr.batDist}cm)` : ''}`,
+            `Droppings:${pr.droppings}`,
+            pr.competitors !== 'None' ? `Comp:${pr.competitors}` : '',
+            pr.odour ? `Odour:${pr.odour}` : ''
+          ].filter(Boolean).join('; ');
+          rows.push([
+            ...siteCols, 'Tree_PRF', t.ref, pr.ref, t.gridRef, pr.type, pr.suit,
+            pr.multiEnt === 'Yes' ? 'Multiple Entrances' : 'Single Entrance', pr.location,
+            pr.height, pr.aspect, dims, pr.surveyLevel, ev, pr.dnaRef,
+            pr.photos.length, pr.photos.map(p => p.filename).join('; '), pr.notes
+          ]);
+        });
+      });
+
+      const slug = cleanSlug(st.siteCode || st.name);
+      downloadFile(`${slug}_Combined_All_Data.csv`, toCSV(headers, rows), 'text/csv;charset=utf-8;');
+      showToast(`Exported Combined CSV (${rows.length} rows)`);
+    }
+
+    function exportStructuresCSV() {
+      const s = getActive();
+      const headers = ['Site', 'Site_Code', 'Record_Type', 'Parent_ID', 'Feature_ID', 'Grid_Ref_10Fig', 'Type', 'Suitability', 'Hibernation_Suit', 'Roost_Type', 'Access_or_Method', 'Height_m', 'Aspect', 'Dimensions_Construction', 'Evidence', 'DNA_Ref', 'Photo_Count', 'Photo_Filenames', 'Notes'];
+      const rows = [];
+      s.structures.forEach(x => {
+        rows.push([s.site.name, s.site.siteCode, 'Structure', '', x.ref, x.gridRef, x.type, x.activeSuit, x.hibSuit, x.roostType, x.accessStatus, '', '', `Walls:${x.wallConst}; Roof:${x.roofConst}`, x.evidence.join('; '), x.dnaRef, x.photos.length, x.photos.map(p => p.filename).join('; '), x.notes]);
+        x.prfs.forEach(pr => rows.push([s.site.name, s.site.siteCode, 'Structure_PRF', x.ref, pr.ref, x.gridRef, pr.featureType, pr.suit, '', '', pr.method, pr.height, pr.aspect, pr.dims, pr.evidence, '', pr.photos.length, pr.photos.map(p => p.filename).join('; '), pr.notes]));
+      });
+      const slug = cleanSlug(s.site.siteCode || s.site.name);
+      downloadFile(`${slug}_Structures.csv`, toCSV(headers, rows), 'text/csv;charset=utf-8;');
+      showToast('Structures CSV exported');
+    }
+
+    function exportTreesCSV() {
+      const s = getActive();
+      const headers = ['Site', 'Site_Code', 'Record_Type', 'Parent_ID', 'Feature_ID', 'Tag_No', 'Grid_Ref_10Fig', 'Species_or_Type', 'Category_or_Suitability', 'Status', 'Location', 'Height_m', 'DBH_cm', 'Aspect', 'Survey_Level', 'Bats_and_Droppings', 'DNA_Ref', 'Photo_Count', 'Photo_Filenames', 'Notes'];
+      const rows = [];
+      s.trees.forEach(t => {
+        rows.push([s.site.name, s.site.siteCode, 'Tree', '', t.ref, t.tagNo, t.gridRef, t.species, t.category, t.status, t.habitat, t.height, t.dbh, '', '', '', '', t.photos.length, t.photos.map(p => p.filename).join('; '), t.notes]);
+        t.prfs.forEach(pr => rows.push([s.site.name, s.site.siteCode, 'Tree_PRF', t.ref, pr.ref, t.tagNo, t.gridRef, pr.type, pr.suit, pr.moisture, pr.location, pr.height, pr.diam, pr.aspect, pr.surveyLevel, `Bats:${pr.batsPresent}; Droppings:${pr.droppings}`, pr.dnaRef, pr.photos.length, pr.photos.map(p => p.filename).join('; '), pr.notes]));
+      });
+      const slug = cleanSlug(s.site.siteCode || s.site.name);
+      downloadFile(`${slug}_Trees.csv`, toCSV(headers, rows), 'text/csv;charset=utf-8;');
+      showToast('Trees CSV exported');
+    }
+
+    function exportGeoJSON() {
+      const s = getActive();
+      const features = [];
+      const addPt = (gridRef, props) => {
+        const coords = osgbToWGS84(gridRef);
+        if (coords) features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: coords }, properties: props });
+      };
+      addPt(s.site.gridRef, { layer: 'Site_Centre', site: s.site.name, siteCode: s.site.siteCode, gridRef: s.site.gridRef, habitat: s.site.dominantHabitat });
+      s.structures.forEach(x => addPt(x.gridRef, { layer: 'Structure', ref: x.ref, name: x.name, type: x.type, activeSuit: x.activeSuit, hibSuit: x.hibSuit, prfCount: x.prfs.length, gridRef: x.gridRef }));
+      s.trees.forEach(t => addPt(t.gridRef, { layer: 'Tree', ref: t.ref, tagNo: t.tagNo, species: t.species, category: t.category, status: t.status, prfCount: t.prfs.length, gridRef: t.gridRef }));
+      const slug = cleanSlug(s.site.siteCode || s.site.name);
+      downloadFile(`${slug}.geojson`, JSON.stringify({ type: 'FeatureCollection', features }, null, 2), 'application/geo+json');
+      showToast(`QGIS GeoJSON exported (${features.length} mapped point(s))`);
+    }
+
+    function exportJSONBackup() {
+      const s = getActive();
+      const slug = cleanSlug(s.site.siteCode || s.site.name);
+      downloadFile(`${slug}_backup.json`, JSON.stringify(s, null, 2), 'application/json');
+      showToast('Full JSON backup exported');
+    }
+
+    function renderPrintPhotos(photos) {
+      if (!photos || !photos.length) return '';
+      return `<div class="print-photo-grid">${photos.map(ph => `
+        <div class="print-photo-card">
+          <img src="${ph.data}" alt="${escapeHtml(ph.caption)}">
+          <div style="font-size:11px;font-weight:700;margin-top:4px;">${escapeHtml(ph.filename)} — ${escapeHtml(ph.caption)}</div>
+          <div style="font-size:10px;color:#475569;">${escapeHtml(ph.timestamp ? ph.timestamp.replace('T', ' ').slice(0, 16) : '')}</div>
+        </div>
+      `).join('')}</div>`;
+    }
+
+    function openPrintReport() {
+      const s = getActive();
+      const st = s.site;
+      openModal(`
+        <div class="item-head no-print">
+          <strong>Printable Field Report</strong>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">🖨 Print / Save PDF</button>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Close</button>
+          </div>
+        </div>
+
+        <div class="report-header">
+          <div class="report-logo">${BAT_SVG}</div>
+          <h1 style="margin:0;font-size:20px;">Wellriggs Ecology – Bat Surveys</h1>
+        </div>
+
+        <table class="report-table">
+          <tbody>
+            <tr><th>Site Name</th><td>${escapeHtml(st.name)}</td><th>Site Code / Ref</th><td>${escapeHtml(st.siteCode || '—')}</td></tr>
+            <tr><th>Survey Date</th><td>${escapeHtml(st.date || '—')}</td><th>County / Local Auth.</th><td>${escapeHtml(st.county || '—')}</td></tr>
+            <tr><th>Lead Surveyor</th><td>${escapeHtml(st.leadSurveyor || '—')}${st.licenceNo ? ' (Licence: ' + escapeHtml(st.licenceNo) + ')' : ''}</td><th>Assistant(s)</th><td>${escapeHtml(st.assistants || '—')}</td></tr>
+            <tr><th>10-Fig Grid Ref</th><td class="mono">${escapeHtml(st.gridRef || '—')}</td><th>Dominant Habitat</th><td>${escapeHtml(st.dominantHabitat)}</td></tr>
+            ${st.habitatConnectivity ? `<tr><th>Landscape Context</th><td colspan="3">${escapeHtml(st.habitatConnectivity)}</td></tr>` : ''}
+            <tr><th>Notes &amp; Conditions</th><td colspan="3">Temp: ${escapeHtml(st.startTemp || '—')}°C to ${escapeHtml(st.endTemp || '—')}°C | Wind: ${escapeHtml(st.windBeaufort)} | Cloud: ${escapeHtml(st.cloudCover || '—')}/8 | Precip: ${escapeHtml(st.precipitation)} | Visibility: ${escapeHtml(st.visibility || '—')}</td></tr>
+            ${st.generalNotes ? `<tr><th>General Notes</th><td colspan="3">${escapeHtml(st.generalNotes)}</td></tr>` : ''}
+          </tbody>
+        </table>
+
+        <h2 style="font-size:16px;margin:14px 0 8px 0;">Structures (${s.structures.length})</h2>
+        ${s.structures.length ? s.structures.map(x => `
+          <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #cbd5e1;">
+            <table class="report-table">
+              <tbody>
+                <tr>
+                  <th>${escapeHtml(x.ref)}${x.name ? ' — ' + escapeHtml(x.name) : ''}</th>
+                  <td><strong>Type:</strong> ${escapeHtml(x.type)}</td>
+                  <td><strong>Active:</strong> ${escapeHtml(x.activeSuit)}</td>
+                  <td><strong>Hibernation:</strong> ${escapeHtml(x.hibSuit)}</td>
+                </tr>
+                <tr><td colspan="4"><strong>10-Fig Grid Ref:</strong> <span class="mono">${escapeHtml(x.gridRef || '—')}</span> | <strong>Access:</strong> ${escapeHtml(x.accessStatus)} | <strong>Walls:</strong> ${escapeHtml(x.wallConst || '—')} | <strong>Roof:</strong> ${escapeHtml(x.roofConst || '—')}</td></tr>
+                <tr><td colspan="4"><strong>Evidence:</strong> ${escapeHtml(x.evidence.join(', ') || 'None')}${x.roostType ? ' | Roost Type: ' + escapeHtml(x.roostType) : ''}${x.dnaRef ? ' | DNA: ' + escapeHtml(x.dnaRef) : ''}</td></tr>
+                ${x.notes ? `<tr><td colspan="4"><strong>Notes:</strong> ${escapeHtml(x.notes)}</td></tr>` : ''}
+              </tbody>
+            </table>
+            ${renderPrintPhotos(x.photos)}
+            ${x.prfs.map(pr => `
+              <div style="margin-left:14px;margin-top:8px;">
+                <div style="font-size:12px;"><strong>${escapeHtml(pr.ref)} (${escapeHtml(pr.suit)}):</strong> ${escapeHtml(pr.featureType || '—')} | Aspect: ${escapeHtml(pr.aspect)} | Height: ${escapeHtml(pr.height || '—')}m | Method: ${escapeHtml(pr.method)} | Dims: ${escapeHtml(pr.dims || '—')} | Evidence: ${escapeHtml(pr.evidence || 'None')}</div>
+                ${pr.notes ? `<div style="font-size:12px;color:#475569;">${escapeHtml(pr.notes)}</div>` : ''}
+                ${renderPrintPhotos(pr.photos)}
+              </div>
+            `).join('')}
+          </div>
+        `).join('') : '<p class="muted">No structures recorded.</p>'}
+
+        <h2 style="font-size:16px;margin:14px 0 8px 0;">Trees (${s.trees.length})</h2>
+        ${s.trees.length ? s.trees.map(t => `
+          <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #cbd5e1;">
+            <table class="report-table">
+              <tbody>
+                <tr>
+                  <th>${escapeHtml(t.ref)}${t.tagNo ? ' (Tag: ' + escapeHtml(t.tagNo) + ')' : ''}</th>
+                  <td><strong>Species:</strong> ${escapeHtml(t.species)}</td>
+                  <td><strong>Category:</strong> ${escapeHtml(t.category)}</td>
+                  <td><strong>Status:</strong> ${escapeHtml(t.status)}</td>
+                </tr>
+                <tr><td colspan="4"><strong>10-Fig Grid Ref:</strong> <span class="mono">${escapeHtml(t.gridRef || '—')}</span> | <strong>Height:</strong> ${escapeHtml(t.height || '—')}m | <strong>DBH:</strong> ${escapeHtml(t.dbh || '—')}cm | <strong>Stems:</strong> ${escapeHtml(t.stems || '1')} | <strong>Habitat:</strong> ${escapeHtml(t.habitat || '—')}</td></tr>
+                ${(t.visibilityNotes || t.notes) ? `<tr><td colspan="4"><strong>Notes:</strong> ${escapeHtml([t.visibilityNotes, t.notes].filter(Boolean).join(' — '))}</td></tr>` : ''}
+              </tbody>
+            </table>
+            ${renderPrintPhotos(t.photos)}
+            ${t.prfs.map(pr => `
+              <div style="margin-left:14px;margin-top:8px;">
+                <div style="font-size:12px;"><strong>${escapeHtml(pr.ref)} (${escapeHtml(pr.suit)}):</strong> ${escapeHtml(pr.type)} on ${escapeHtml(pr.location)} | Height: ${escapeHtml(pr.height || '—')}m | Aspect: ${escapeHtml(pr.aspect)} | Level: ${escapeHtml(pr.surveyLevel)} | Moisture: ${escapeHtml(pr.moisture)} | Bats: ${escapeHtml(pr.batsPresent)} | Droppings: ${escapeHtml(pr.droppings)}</div>
+                ${pr.notes ? `<div style="font-size:12px;color:#475569;">${escapeHtml(pr.notes)}</div>` : ''}
+                ${renderPrintPhotos(pr.photos)}
+              </div>
+            `).join('')}
+          </div>
+        `).join('') : '<p class="muted">No trees recorded.</p>'}
+      `);
+    }
+
+    /* =========================================================================
+       8. INITIALISATION & EVENT BINDINGS
+       ========================================================================= */
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+      document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('active', b.dataset.themeSet === theme));
+    }
+
+    function renderAll() {
+      renderSiteSwitcher();
+      renderSite();
+      renderStructures();
+      renderTrees();
+      renderExportTab();
+    }
+
+    async function init() {
+      setTheme(localStorage.getItem(THEME_KEY) || 'daylight');
+
+      // Populate static datalists/selects
+      document.getElementById('dominantHabitat').innerHTML = HABITAT_TYPES.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      const dl = document.createElement('datalist');
+      dl.id = 'treeSpeciesList';
+      dl.innerHTML = TREE_SPECIES.map(sp => `<option value="${escapeHtml(sp)}">`).join('');
+      document.body.appendChild(dl);
+
+      await loadSites();
+      renderAll();
+
+      // Theme buttons
+      document.querySelectorAll('[data-theme-set]').forEach(btn => {
+        btn.onclick = () => setTheme(btn.dataset.themeSet);
+      });
+
+      // Main 4-tab navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.section-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'sec-export') renderExportTab();
+        };
+      });
+
+      // Site manager
+      document.getElementById('siteSelect').onchange = e => { activeSiteId = e.target.value; renderAll(); };
+      document.getElementById('btnNewSite').onclick = async () => {
+        const s = createBlankSite(`Site ${sites.length + 1}`);
+        sites.push(s); activeSiteId = s.id;
+        await idbPutSite(s); renderAll(); showToast('New site created');
+      };
+      document.getElementById('btnDeleteSite').onclick = () => {
+        if (sites.length <= 1) { showToast('Cannot delete the only site', true); return; }
+        const cur = getActive();
+        confirmAction(`Delete "${cur.site.name}" and all its records and photos?`, async () => {
+          await idbDeleteSite(cur.id);
+          sites = sites.filter(x => x.id !== cur.id);
+          activeSiteId = sites[0].id;
+          renderAll(); showToast('Site deleted');
+        });
+      };
+
+      // Site & Notes input bindings
+      [
+        ['siteName', 'name'], ['siteCode', 'siteCode'], ['surveyDate', 'date'], ['county', 'county'],
+        ['leadSurveyor', 'leadSurveyor'], ['assistants', 'assistants'], ['licenceNo', 'licenceNo'],
+        ['siteGridRef', 'gridRef'], ['dominantHabitat', 'dominantHabitat'], ['habitatConnectivity', 'habitatConnectivity'],
+        ['startTemp', 'startTemp'], ['endTemp', 'endTemp'], ['windBeaufort', 'windBeaufort'],
+        ['cloudCover', 'cloudCover'], ['precipitation', 'precipitation'], ['visibility', 'visibility'],
+        ['generalNotes', 'generalNotes']
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', e => {
+          getActive().site[key] = e.target.value;
+          saveActive();
+          if (key === 'name') renderSiteSwitcher();
+        });
+      });
+
+      // Add Structure
+      document.getElementById('btnAddStructure').onclick = () => {
+        const list = getActive().structures;
+        list.push({
+          id: uid(), ref: `B${list.length + 1}`, name: '', type: 'Steading', gridRef: '',
+          accessStatus: 'Full External & Internal', wallConst: '', roofConst: '',
+          activeSuit: 'Low', hibSuit: 'None', roostType: '', evidence: [], dnaRef: '',
+          notes: '', open: true, photos: [], prfs: []
+        });
+        saveActive(); renderStructures(); renderExportTab();
+      };
+
+      // Add Tree
+      document.getElementById('btnAddTree').onclick = () => {
+        const list = getActive().trees;
+        list.push({
+          id: uid(), ref: `T${list.length + 1}`, tagNo: '', species: 'Oak', gridRef: '',
+          status: 'Alive', height: '', dbh: '', stems: 1, habitat: '', category: 'PRF',
+          visibilityNotes: '', notes: '', open: true, photos: [], prfs: []
+        });
+        saveActive(); renderTrees(); renderExportTab();
+      };
+
+      // Import JSON Backup
+      document.getElementById('importJsonInput').onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async ev => {
+          try {
+            const imp = normalizeSite(JSON.parse(ev.target.result));
+            imp.id = uid();
+            sites.push(imp); activeSiteId = imp.id;
+            await idbPutSite(imp);
+            renderAll(); showToast('Site backup imported');
+          } catch (err) {
+            showToast('Invalid JSON backup file', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
